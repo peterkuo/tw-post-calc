@@ -31,3 +31,11 @@
   - `node tools\smoke.mjs`（透過 `concurrency-gate.mjs` 保護）
   - `node ..\webapp-kit\tools\catalog.mjs --add tw-post-calc`
 - 實機待測項目：待 GH 發布員上線 GitHub Pages 後，再於 iPhone Safari／主畫面與 Android Chrome 進行實機確認；Beta 轉正式版前須完成 5 角色黑盒假人驗貨（Persona QA）。
+
+## GitHub 發布紀錄（GH 發布員）
+- **發布時間**：2026-12-26T10:13:50.807Z
+- **GitHub 儲存庫**：https://github.com/peterkuo/tw-post-calc（Public，分支 `main`）
+- **Pages 來源**：`main` 根目錄（`/`）
+- **正式網址**：https://peterkuo.github.io/tw-post-calc/
+- **發布版號**：v001
+- **公關佇列**：已透過 `publish-app.mjs tw-post-calc --sync --queue` 投遞至 `webApps` 待合批收錄。
