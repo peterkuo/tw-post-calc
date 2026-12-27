@@ -1,0 +1,2234 @@
+<!doctype html>
+<html lang="en" data-region="TW">
+<head>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; media-src data: blob:; base-uri 'none'; form-action 'none'">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="author" content="TaiOne">
+  <meta name="theme-color" content="#f5f3ec">
+  <meta name="description" content="Compare Taiwan Post (ordinary, registered, small packet, convenience bags & boxes) with 7-11, FamilyMart, and Shopee store-to-store shipping rates and size/weight limits locally.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="TW Post & CVS Shipping Radar">
+  <meta property="og:description" content="Pick the cheapest Taiwan domestic shipping across Chunghwa Post, 7-ELEVEN, FamilyMart, and Shopee. 100% offline, zero upload.">
+  <title>TW Post &amp; CVS Shipping Radar</title>
+  <meta name="robots" content="noindex">
+  <style>
+:root {
+  --bg: #f5f3ec;
+  --surface: #fffef9;
+  --surface-alt: #efede4;
+  --ink: #2c382f;
+  --muted: #58645b;
+  --accent: #345747;
+  --accent-soft: #e6eee8;
+  --line: #dcdad0;
+  --warn-bg: #f6efe2;
+  --warn-ink: #6a4a18;
+  --radius: 12px;
+  --tap-min: 44px;
+  --top-gap: 40px;
+  font: 100%/1.5 system-ui, -apple-system, "Segoe UI", sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+}
+
+* { box-sizing: border-box; }
+
+@supports (height: 1svh) {
+  :root { --top-gap: clamp(32px, 5svh, 58px); }
+}
+@media (max-height: 500px) {
+  :root { --top-gap: 24px; }
+}
+
+body {
+  margin: 0;
+  padding: calc(env(safe-area-inset-top, 0px) + var(--top-gap))
+           max(14px, env(safe-area-inset-right))
+           max(24px, env(safe-area-inset-bottom))
+           max(14px, env(safe-area-inset-left));
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: grid;
+  justify-items: center;
+}
+
+main {
+  width: min(100%, 44rem);
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.brand {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  flex: 1 1 13rem;
+}
+
+.brand strong {
+  font-size: 1.08rem;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+.meta-line {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+header small {
+  font-size: 0.82rem;
+  color: var(--muted);
+  user-select: text;
+}
+
+.region-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: var(--surface-alt);
+  border: 1px solid var(--line);
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+button, select, input, #offline {
+  font: inherit;
+  color: inherit;
+}
+
+button, select, #offline {
+  min-width: var(--tap-min);
+  min-height: var(--tap-min);
+  border: 0;
+  border-radius: var(--radius);
+  background: var(--surface-alt);
+  padding: 8px 12px;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+#language {
+  min-width: max(7.4rem, 112px);
+  max-width: none;
+  white-space: nowrap;
+  font-size: 0.94rem;
+  padding-inline: 10px;
+}
+
+#help {
+  font-weight: 600;
+  padding-inline: 14px;
+}
+
+button:active { filter: brightness(0.92); }
+:focus-visible { outline: 3px solid #246454; outline-offset: 2px; }
+
+.error-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 14px;
+  border-radius: var(--radius);
+  background: var(--warn-bg);
+  color: var(--warn-ink);
+  border: 1px solid #dec9a0;
+}
+.error-banner[hidden] { display: none; }
+
+.panel {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 14px;
+}
+
+.input-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.preset-row {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.section-label {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.preset-chips {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+
+@media (max-width: 560px) {
+  .preset-chips {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: var(--tap-min);
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  border-radius: 10px;
+  font-size: 0.9rem;
+  font-weight: 500;
+  text-align: center;
+}
+
+.chip[aria-pressed="true"] {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.fields-grid {
+  display: grid;
+  grid-template-columns: 1.25fr repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+@media (max-width: 600px) {
+  .fields-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.field label {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.field input {
+  width: 100%;
+  min-height: var(--tap-min);
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: #fff;
+  font-variant-numeric: tabular-nums;
+  font-size: 1rem;
+}
+
+.input-with-unit {
+  display: flex;
+  gap: 6px;
+  align-items: stretch;
+}
+
+.input-with-unit input {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.unit-btn {
+  min-width: 48px;
+  padding: 0 10px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  border: 1px solid var(--line);
+  background: var(--surface-alt);
+}
+
+.options-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.toggle-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.toggle-chip {
+  min-height: var(--tap-min);
+  padding: 8px 12px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  border-radius: 999px;
+  font-size: 0.86rem;
+  font-weight: 500;
+}
+
+.toggle-chip[aria-pressed="true"] {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+
+.ghost-btn {
+  background: transparent;
+  border: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 0.88rem;
+  padding: 8px 12px;
+}
+
+.hero-card {
+  background: linear-gradient(180deg, #fffef9 0%, #f7f8f3 100%);
+  border-color: #c7d2c9;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.hero-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.hero-kicker {
+  font-size: 0.82rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: var(--accent);
+}
+
+.hero-main {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.hero-info {
+  flex: 1 1 14rem;
+  min-width: 0;
+}
+
+.hero-title {
+  margin: 0;
+  font-size: 1.32rem;
+  line-height: 1.25;
+}
+
+.hero-meta {
+  margin: 4px 0 0;
+  font-size: 0.88rem;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.hero-price {
+  font-size: clamp(1.8rem, 5vw, 2.35rem);
+  font-weight: 700;
+  line-height: 1;
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.hero-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+}
+
+.hero-compare {
+  margin: 0;
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.primary-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  background: var(--accent);
+  color: #fff;
+  font-weight: 600;
+  padding: 10px 16px;
+}
+
+.primary-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.results-section {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.results-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.results-head h2 {
+  margin: 0;
+  font-size: 1rem;
+}
+
+.count-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 26px;
+  height: 24px;
+  padding: 0 8px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 0.82rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.count-pill.muted {
+  background: var(--surface-alt);
+  color: var(--muted);
+}
+
+.option-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.option-item {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 11px 13px;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.option-item.is-best {
+  border-color: var(--accent);
+  box-shadow: inset 3px 0 0 var(--accent);
+}
+
+.option-main {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.option-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.option-name {
+  font-weight: 600;
+  font-size: 0.98rem;
+}
+
+.carrier-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 6px;
+  font-size: 0.76rem;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+}
+.carrier-post { background: #e4efe7; color: #225438; }
+.carrier-seven { background: #fbe9df; color: #8c3b13; }
+.carrier-fami { background: #e3eef6; color: #194d76; }
+.carrier-shopee { background: #fce6df; color: #9c2f18; }
+
+.option-spec {
+  font-size: 0.84rem;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.option-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.mini-tag {
+  font-size: 0.75rem;
+  padding: 1px 7px;
+  border-radius: 6px;
+  background: var(--surface-alt);
+  color: var(--muted);
+}
+
+.mini-tag.warn {
+  background: var(--warn-bg);
+  color: var(--warn-ink);
+}
+
+.option-price-col {
+  text-align: right;
+  flex-shrink: 0;
+}
+
+.option-price {
+  font-size: 1.15rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.option-subprice {
+  font-size: 0.76rem;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.empty-note {
+  margin: 4px 0;
+  padding: 12px;
+  border-radius: 12px;
+  background: var(--surface);
+  border: 1px dashed var(--line);
+  color: var(--muted);
+}
+
+.ineligible-box {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 4px 12px;
+}
+
+.ineligible-box summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: var(--tap-min);
+  font-weight: 600;
+  color: var(--muted);
+  cursor: pointer;
+  list-style: none;
+}
+
+.ineligible-box[open] {
+  padding-bottom: 12px;
+}
+
+.option-list.compact .option-item {
+  padding: 9px 11px;
+  background: var(--bg);
+}
+
+.disclaimer-box {
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: var(--surface-alt);
+  border: 1px solid var(--line);
+  font-size: 0.84rem;
+  color: var(--muted);
+}
+
+.disclaimer-box strong {
+  display: block;
+  margin-bottom: 4px;
+  color: var(--ink);
+}
+
+.disclaimer-box p {
+  margin: 0;
+}
+
+/* Dialog */
+dialog {
+  color: inherit;
+  width: min(92vw, 32rem);
+  max-height: 86dvh;
+  overflow: auto;
+  border: 0;
+  border-radius: 18px;
+  background: var(--surface);
+  padding: 20px;
+}
+
+dialog::backdrop { background: #262d294d; }
+
+dialog form {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+dialog h2 { margin: 0; font-size: 1.18rem; }
+dialog h3 { margin: 0.9rem 0 0.25rem; font-size: 0.98rem; }
+dialog p { margin: 0.25rem 0 0.6rem; font-size: 0.92rem; }
+
+.dialog-block {
+  padding-bottom: 0.6rem;
+  margin-bottom: 0.8rem;
+  border-bottom: 1px solid var(--line);
+}
+
+.region-note {
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-weight: 500;
+}
+
+.disclaimer-inline {
+  font-size: 0.88rem;
+  color: var(--muted);
+}
+
+#offline {
+  display: block;
+  margin-top: 1rem;
+  text-align: center;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
+footer {
+  border-top: 1px solid var(--line);
+  margin-top: 1.2rem;
+  padding-top: 1rem;
+  font-size: 0.9rem;
+}
+
+.footer-links {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.25rem;
+}
+
+.footer-links a {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+}
+
+footer a, summary { color: var(--accent); cursor: pointer; }
+pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+
+#update[hidden] { display: none; }
+#update {
+  max-width: 100%;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: var(--surface-alt);
+  overflow-wrap: anywhere;
+}
+#update:disabled { opacity: 0.6; }
+#updateStatus:not(:empty) { display: block; margin-block: 6px; font-size: 0.94rem; }
+
+#versions { margin-block: 1rem; border-block: 1px solid var(--line); overflow-wrap: anywhere; }
+#versions summary { display: list-item; margin: 0; padding-block: 12px; min-height: 46px; font-weight: 600; cursor: pointer; }
+#versions[open] { padding-bottom: 10px; }
+#versions p { margin: 6px 0 12px; font-size: 0.92rem; line-height: 1.5; }
+.current-version { font-weight: 600; }
+#pastVersions { list-style: none; padding: 0; margin: 0; }
+#pastVersions li { display: flex; align-items: center; gap: 6px; padding: 8px 0; border-top: 1px solid var(--line); flex-wrap: wrap; }
+#pastVersions div { flex: 1 0 6rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+#pastVersions time { display: block; font-weight: 400; font-size: 0.85rem; color: var(--muted); }
+#pastVersions a, #allVersions { display: flex; align-items: center; justify-content: center; font: inherit; color: inherit; background: var(--surface-alt); text-decoration: none; padding: 8px 12px; border-radius: 12px; min-width: 48px; min-height: 44px; text-align: center; touch-action: manipulation; }
+#pastVersions span { display: flex; flex-wrap: wrap; gap: 6px; flex: 2 0 max-content; max-width: 100%; }
+#pastVersions a { flex: 1 0 auto; min-width: 4rem; max-width: 100%; overflow-wrap: break-word; }
+#allVersions { width: 100%; margin-top: 4px; cursor: pointer; }
+#versions [hidden] { display: none; }
+#versions :focus-visible { outline: 2px solid currentColor; outline-offset: -2px; }
+#pastVersions a:active { opacity: 0.72; }
+
+#toast {
+  position: fixed;
+  inset: auto auto calc(env(safe-area-inset-bottom, 0px) + 18px) 50%;
+  transform: translateX(-50%);
+  margin: 0;
+  padding: 10px 16px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--surface);
+  font-size: 0.92rem;
+  max-width: min(92vw, 26rem);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  box-shadow: 0 6px 20px #0003;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.18s ease;
+}
+
+#toast:popover-open, #toast.show { opacity: 1; }
+
+.toast-undo {
+  pointer-events: auto;
+  min-width: auto;
+  min-height: 32px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 0.84rem;
+  font-weight: 700;
+}
+.toast-undo[hidden] { display: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+</style>
+</head>
+<body>
+  <main>
+    <header>
+      <div class="brand">
+        <strong data-text="appTitle">TW Post &amp; CVS Shipping Radar</strong>
+        <div class="meta-line">
+          <small id="version" dir="ltr"></small>
+          <span class="region-pill" data-text="regionBadge">Taiwan · TW</span>
+        </div>
+      </div>
+      <div class="header-actions">
+        <select id="language" aria-label="Language"></select>
+        <button id="help" type="button" aria-label="Help &amp; Rules" aria-haspopup="dialog">?</button>
+      </div>
+    </header>
+
+    <div id="errorBanner" class="error-banner" role="alert" hidden>
+      <span id="errorText"></span>
+      <button id="errorRecover" type="button" data-text="clear">Reset</button>
+    </div>
+
+    <section class="panel input-panel" aria-label="Parcel specs">
+      <div class="preset-row" role="group" aria-label="Quick presets">
+        <span class="section-label" data-text="presetLabel">Quick presets</span>
+        <div class="preset-chips">
+          <button id="presetLetter" type="button" class="chip" data-preset="letter">
+            <svg viewBox="0 0 20 20" width="15" height="15" aria-hidden="true"><rect x="2" y="4" width="16" height="12" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M2.5 5.5 10 11l7.5-5.5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>
+            <span data-text="presetLetter">Letter / Doc</span>
+          </button>
+          <button id="presetApparel" type="button" class="chip" data-preset="apparel">
+            <svg viewBox="0 0 20 20" width="15" height="15" aria-hidden="true"><path d="M6 3.5h8l2.5 3-2 2-1.5-1V16.5H7V7.5L5.5 8.5l-2-2z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>
+            <span data-text="presetApparel">Soft / Apparel</span>
+          </button>
+          <button id="presetBook" type="button" class="chip" data-preset="book">
+            <svg viewBox="0 0 20 20" width="15" height="15" aria-hidden="true"><path d="M4 3.5h10.5A1.5 1.5 0 0 1 16 5v11.5H5.5A1.5 1.5 0 0 1 4 15V3.5z" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M4 14.5h12" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+            <span data-text="presetBook">Book</span>
+          </button>
+          <button id="presetMedium" type="button" class="chip" data-preset="medium">
+            <svg viewBox="0 0 20 20" width="15" height="15" aria-hidden="true"><path d="M3 6.5 10 3l7 3.5v7L10 17l-7-3.5z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M3 6.5 10 10l7-3.5M10 10v7" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+            <span data-text="presetMedium">Medium Box</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="fields-grid">
+        <div class="field weight-field">
+          <label for="weightInput" data-text="weightLabel">Weight</label>
+          <div class="input-with-unit">
+            <input id="weightInput" type="number" inputmode="decimal" min="0.1" step="any" placeholder="350">
+            <button id="unitToggle" type="button" class="unit-btn" aria-label="Switch unit">g</button>
+          </div>
+        </div>
+        <div class="field">
+          <label for="lengthInput" data-text="lengthLabel">Length (cm)</label>
+          <input id="lengthInput" type="number" inputmode="decimal" min="0.1" step="any" placeholder="25">
+        </div>
+        <div class="field">
+          <label for="widthInput" data-text="widthLabel">Width (cm)</label>
+          <input id="widthInput" type="number" inputmode="decimal" min="0.1" step="any" placeholder="20">
+        </div>
+        <div class="field">
+          <label for="heightInput" data-text="heightLabel">Height (cm)</label>
+          <input id="heightInput" type="number" inputmode="decimal" min="0.1" step="any" placeholder="4">
+        </div>
+      </div>
+
+      <div class="options-row">
+        <div class="toggle-group">
+          <button id="optTrack" type="button" class="toggle-chip" aria-pressed="false" data-text="optTrack">Tracking required</button>
+          <button id="optRigid" type="button" class="toggle-chip" aria-pressed="false" data-text="optRigid">Rigid box (non-squishable)</button>
+          <button id="optIsland" type="button" class="toggle-chip" aria-pressed="false" data-text="optIsland">Offshore island (TW)</button>
+        </div>
+        <button id="resetBtn" type="button" class="ghost-btn" data-text="clear">Reset</button>
+      </div>
+    </section>
+
+    <section id="heroCard" class="panel hero-card" aria-live="polite">
+      <div class="hero-top">
+        <span class="hero-kicker" data-text="heroKicker">Cheapest eligible option</span>
+        <span id="heroCarrierBadge" class="carrier-badge" hidden></span>
+      </div>
+      <div class="hero-main">
+        <div class="hero-info">
+          <h1 id="heroTitle" class="hero-title"></h1>
+          <p id="heroMeta" class="hero-meta"></p>
+        </div>
+        <div id="heroPrice" class="hero-price" dir="ltr"></div>
+      </div>
+      <div class="hero-foot">
+        <p id="heroCompare" class="hero-compare"></p>
+        <button id="shareBtn" type="button" class="primary-btn">
+          <svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><rect x="7" y="7" width="9" height="10" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M13 7V4.5A1.5 1.5 0 0 0 11.5 3H5.5A1.5 1.5 0 0 0 4 4.5v8A1.5 1.5 0 0 0 5.5 14H7" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>
+          <span data-text="shareBtn">Copy summary</span>
+        </button>
+      </div>
+    </section>
+
+    <section class="results-section" aria-label="Comparison list">
+      <div class="results-head">
+        <h2 data-text="eligibleHeading">Eligible options</h2>
+        <span id="eligibleCount" class="count-pill" dir="ltr">0</span>
+      </div>
+      <ul id="eligibleList" class="option-list"></ul>
+      <p id="noneEligibleMsg" class="empty-note" data-text="noneEligible" hidden></p>
+
+      <details id="ineligibleDetails" class="ineligible-box">
+        <summary>
+          <span data-text="ineligibleHeading">Over limit / excluded</span>
+          <span id="ineligibleCount" class="count-pill muted" dir="ltr">0</span>
+        </summary>
+        <ul id="ineligibleList" class="option-list compact"></ul>
+      </details>
+    </section>
+
+    <aside class="disclaimer-box" aria-label="Disclaimer">
+      <strong data-text="disclaimerTitle">Local Reference Disclaimer</strong>
+      <p data-text="disclaimerBody"></p>
+    </aside>
+  </main>
+
+  <dialog aria-labelledby="guide">
+    <form method="dialog">
+      <h2 id="guide" data-text="help">Help &amp; Rules</h2>
+      <button id="close" aria-label="Close">×</button>
+    </form>
+
+    <div class="dialog-block">
+      <p class="region-note" data-text="helpRegionNote"></p>
+      <h3 data-text="helpGuideTitle">How sizing &amp; tips work</h3>
+      <p id="helpGuideBody"></p>
+    </div>
+
+    <div class="dialog-block disclaimer-inline">
+      <h3 data-text="disclaimerTitle">Local Reference Disclaimer</h3>
+      <p data-text="disclaimerBody"></p>
+    </div>
+
+    <p data-text="fixedVersion"></p>
+    <footer>
+      <p data-text="author"></p>
+      <div class="footer-links">
+        <a id="feedback" href="https://peterkuo.github.io/webApps/feedback/?app=tw-post-calc&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedback">Report issue / suggestion / wish</a>
+        <a id="otherApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="otherApps">View more apps by TaiOne ↗</a>
+        <details dir="ltr" lang="en"><summary>© 2026 TaiOne · MIT License</summary><pre>MIT License
+
+Copyright (c) 2026 TaiOne
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.</pre></details>
+      </div>
+    </footer>
+  </dialog>
+
+  <div id="toast" popover="manual" role="status" aria-live="polite">
+    <span id="toastText"></span>
+    <button id="toastUndo" type="button" class="toast-undo" data-text="undoBtn" hidden>Undo</button>
+  </div>
+<script>
+const RELEASE = 'v001';
+</script>
+<script>
+'use strict';
+
+const messages = {
+  "en": {
+    "name": "English",
+    "appTitle": "TW Post & CVS Shipping Radar",
+    "regionBadge": "Taiwan · TW",
+    "pastTitle": "Version history",
+    "pastCurrent": "Current version",
+    "pastHint": "Open a fixed version in a new tab with separate settings, or download its HTML file. Your current app stays unchanged.",
+    "openPast": "Open",
+    "savePast": "Download",
+    "pastAll": "Show all versions",
+    "pastLoading": "Loading…",
+    "pastEmpty": "No earlier versions available.",
+    "pastUnavailable": "Connect to the internet and reopen version history to retry.",
+    "language": "Language",
+    "auto": "Automatic",
+    "help": "Help & Rules",
+    "close": "Close",
+    "installApple": "In Safari, tap Share → Add to Home Screen → Add.",
+    "installAndroid": "In Chrome, open the ⋮ menu and choose Install or Add to Home screen. Follow the prompts.",
+    "download": "Download offline HTML",
+    "browserUpdates": "Your browser checks for updates when you open this page.",
+    "updates": "To update this installed app, select “Check for updates and install”. The new version takes effect next time you open it.",
+    "downloadHelp": "Save the current version as an offline HTML file. This does not update the installed app. Download again for a newer version.",
+    "fixedVersion": "The HTML file never updates itself, even online. Download it again for a newer version.",
+    "author": "TaiOne sounds like Taiwan. If these little tools make your day a bit easier, I hope they’ll bring Taiwan a little closer to your heart.",
+    "feedback": "Report issue / suggestion / wish",
+    "otherApps": "View more apps by TaiOne ↗",
+    "clear": "Reset",
+    "checkUpdate": "Check for updates and install",
+    "checking": "Checking…",
+    "latest": "Already up to date.",
+    "updated": "Update saved. It will apply next time you open the app.",
+    "updateFailed": "Update failed. Try again when online.",
+    "presetLabel": "Quick presets",
+    "presetLetter": "Letter / Doc",
+    "presetApparel": "Soft / Apparel",
+    "presetBook": "Book",
+    "presetMedium": "Medium Box",
+    "weightLabel": "Weight",
+    "lengthLabel": "Length (cm)",
+    "widthLabel": "Width (cm)",
+    "heightLabel": "Height (cm)",
+    "unitG": "g",
+    "unitKg": "kg",
+    "optTrack": "Tracking required",
+    "optRigid": "Rigid box (non-squishable)",
+    "optIsland": "Offshore island (TW)",
+    "heroKicker": "Cheapest eligible option",
+    "heroEmptyTitle": "Enter weight & dimensions",
+    "heroEmptyHint": "Type positive numbers above or tap a quick preset to compare Taiwan Post, 7-11, FamilyMart, and Shopee.",
+    "heroNoneTitle": "Exceeds standard counter limits",
+    "heroNoneHint": "Over 20 kg or 150 cm sum. Consider splitting into two parcels or using freight courier.",
+    "heroSummary": "Dims {dims} · {weight} · Total {sum} cm",
+    "heroSave": "Saves NT$ {diff} vs {next}",
+    "heroTie": "Tied with {next} at the same price",
+    "heroOnly": "Only eligible standard option",
+    "shareBtn": "Copy summary",
+    "shareNative": "Share result",
+    "copiedToast": "Shipping summary copied",
+    "resetToast": "Inputs reset",
+    "undoBtn": "Undo",
+    "eligibleHeading": "Eligible options",
+    "ineligibleHeading": "Over limit / excluded",
+    "noneEligible": "No single standard service fits this weight and size.",
+    "feeBreakdown": "Shipping NT$ {ship} + bag/box NT$ {bag}",
+    "tagNoTrack": "No tracking",
+    "tagTracked": "Tracked",
+    "tagLetterOnly": "Letters / docs only",
+    "tagBagExtra": "Requires official bag",
+    "tagSmallFace": "Needs outer envelope/box ≥ {w}×{h} cm for label",
+    "tagFragile": "Soft pouch — avoid fragile/3C",
+    "disclaimerTitle": "Local Reference Disclaimer",
+    "disclaimerBody": "For local estimation reference only; not a binding carrier quote or legal/tax advice. Based on 2025–2026 public tariffs from Chunghwa Post, 7-ELEVEN, FamilyMart, and Shopee Express in Taiwan. Final acceptance and pricing follow counter measurement and official updates.",
+    "helpRegionNote": "Region scope: Taiwan (TW) domestic shipping only. UI offers Traditional Chinese and English; unsupported browser languages fall back to English.",
+    "helpGuideTitle": "How sizing & tips work",
+    "helpGuideBody": "<strong>Soft vs. Rigid</strong>: Official pouches (Post 1/2/3 bags, Fami Mini, 7-11 Eco) fit flatter when soft items compress; rigid boxes check full wrap perimeter.<br><strong>Platform promos</strong>: 7-11 MyShip (~NT$ 38) and FamilyMart FamiSell (~NT$ 39) require creating an online storefront order and vary by monthly promo, so counter walk-in rates are listed above.<br><strong>Box reuse</strong>: Reusing an intact Chunghwa Post convenience box deducts NT$ 3–12 at the post counter.",
+    "carrierPost": "Post",
+    "carrierSeven": "7-11",
+    "carrierFami": "FamilyMart",
+    "carrierShopee": "Shopee",
+    "svc_post-letter": "Taiwan Post Ordinary Letter",
+    "svc_post-small-packet": "Taiwan Post Small Packet",
+    "svc_post-reg-letter": "Taiwan Post Registered Letter",
+    "svc_post-bag-1": "Post Bag #1 (Orange)",
+    "svc_fami-mini": "FamilyMart Fami Mini Pouch",
+    "svc_shopee-std": "Shopee Store-to-Store",
+    "svc_post-bag-2": "Post Bag #2 (Green)",
+    "svc_post-reg-small-packet": "Taiwan Post Registered Packet",
+    "svc_seven-eco": "7-11 Eco Store-to-Store",
+    "svc_seven-std": "7-11 Standard Store-to-Store",
+    "svc_fami-std": "FamilyMart Standard Store-to-Store",
+    "svc_post-bag-3": "Post Bag #3 (Blue)",
+    "svc_post-pouch-1": "Post Convenience Pouch #1",
+    "svc_post-box-5": "Post Small Box #5",
+    "svc_post-pouch-2": "Post Bubble Pouch #2",
+    "svc_post-box-1": "Post Long Box #1",
+    "svc_post-box-2": "Post Cube Box #2",
+    "svc_post-box-4": "Post Tube Box #4",
+    "svc_post-parcel": "Taiwan Post Domestic Parcel",
+    "svc_post-box-3": "Post 90cm Box #3",
+    "svc_seven-120": "7-11 120cm Box",
+    "specPostLetter": "≤ 20 kg (tiered) · Sum ≤ 90 cm, max side ≤ 60 cm",
+    "specPostSmallPacket": "≤ 1 kg (NT$ 12 / 100 g) · Sum ≤ 90 cm, max side ≤ 60 cm",
+    "specPostRegLetter": "≤ 20 kg (+NT$ 20 reg.) · Sum ≤ 90 cm, max side ≤ 60 cm",
+    "specPostBag1": "≤ 1 kg · 16 × 28 cm soft pouch · All TW uniform",
+    "specFamiMini": "≤ 5 kg · 23 × 32 cm official pouch · Main island",
+    "specShopeeStd": "≤ 5 kg · Sum ≤ 105 cm, side ≤ 45 cm · Main island",
+    "specPostBag2": "≤ 1 kg · 23 × 32 cm soft pouch · All TW uniform",
+    "specPostRegSmallPacket": "≤ 1 kg (NT$ 12 / 100 g + NT$ 20) · Sum ≤ 90 cm",
+    "specSevenEco": "≤ 5 kg · 23 × 32 cm official pouch · Main island",
+    "specSevenStd": "≤ 10 kg · Sum ≤ 105 cm, side ≤ 45 cm · Offshore NT$ 100",
+    "specFamiStd": "≤ 10 kg · Sum ≤ 105 cm, side ≤ 45 cm · Offshore NT$ 100",
+    "specPostBag3": "≤ 1 kg · 28 × 38 cm soft pouch · All TW uniform",
+    "specPostPouch1": "≤ 20 kg · 31 × 23 × 3 cm · All TW uniform",
+    "specPostBox5": "≤ 20 kg · 23 × 14 × 13 cm · All TW uniform",
+    "specPostPouch2": "≤ 20 kg · 29.5 × 22 cm bubble · All TW uniform",
+    "specPostBox1": "≤ 20 kg · 31 × 22.8 × 10.3 cm · All TW uniform",
+    "specPostBox2": "≤ 20 kg · 23 × 19 × 18 cm · All TW uniform",
+    "specPostBox4": "≤ 20 kg · 62.5 × 10 × 10 cm · All TW uniform",
+    "specPostParcel": "≤ 20 kg · Sum ≤ 150 cm · Same-county NT$ 10 less",
+    "specPostBox3": "≤ 20 kg · 39.5 × 27.5 × 23 cm · All TW uniform",
+    "specSeven120": "≤ 10 kg · 45 × 40 × 35 cm official box · Main island",
+    "reasonTracking": "No tracking number",
+    "reasonIsland": "Main-island stores only",
+    "reasonWeight": "Over weight limit {limit} (yours {actual})",
+    "reasonSum": "L+W+H {actual} cm > {limit} cm",
+    "reasonSide": "Longest side {actual} cm > {limit} cm",
+    "reasonPouch": "Exceeds {w}×{h} cm pouch fit",
+    "reasonBox": "Exceeds {a}×{b}×{c} cm box"
+  },
+  "zh-TW": {
+    "name": "繁體中文",
+    "appTitle": "郵局＋超商最省寄件雷達",
+    "regionBadge": "台灣國內 · TW",
+    "pastTitle": "歷史版本",
+    "pastCurrent": "目前版本",
+    "pastHint": "開啟舊版會另開分頁，版本固定、設定分開保存，不影響目前版本。也可下載單檔 HTML。",
+    "openPast": "開啟",
+    "savePast": "下載",
+    "pastAll": "顯示全部版本",
+    "pastLoading": "載入中…",
+    "pastEmpty": "目前沒有可用的舊版。",
+    "pastUnavailable": "無法載入。請確認網路連線後重新展開歷史版本。",
+    "language": "語言",
+    "auto": "自動偵測",
+    "help": "說明與費率依據",
+    "close": "關閉",
+    "installApple": "在 Safari 點「分享」→「加入主畫面」→「加入」。",
+    "installAndroid": "在 Chrome 點「⋮」，選擇「安裝」或「加到主畫面」，再依畫面提示操作。",
+    "download": "下載離線版 HTML",
+    "browserUpdates": "連網開啟或重新載入時，瀏覽器會自動檢查並套用新版。",
+    "updates": "主畫面版只在你按「檢查更新並安裝」時更新，下次開啟時生效。",
+    "downloadHelp": "另存目前版本為離線 HTML。下載不會更新主畫面版。要用新版，請更新後再下載。",
+    "fixedVersion": "離線 HTML 即使連網也不會自動更新。想用新版時，請重新下載。",
+    "author": "TaiOne，諧音「臺灣」。希望你喜歡這些小工具，也因此多喜歡臺灣一點。",
+    "feedback": "回報問題／建議／敲碗",
+    "otherApps": "查看 TaiOne 的其他應用程式 ↗",
+    "clear": "重設",
+    "checkUpdate": "檢查更新並安裝",
+    "checking": "檢查中…",
+    "latest": "已是最新版。",
+    "updated": "新版已下載，下次開啟時生效。",
+    "updateFailed": "更新失敗，請確認連線後再試。",
+    "presetLabel": "常見寄件預設",
+    "presetLetter": "信件／文件",
+    "presetApparel": "衣服／小物",
+    "presetBook": "書本",
+    "presetMedium": "中型包裹",
+    "weightLabel": "重量",
+    "lengthLabel": "長 (cm)",
+    "widthLabel": "寬 (cm)",
+    "heightLabel": "高 (cm)",
+    "unitG": "g",
+    "unitKg": "kg",
+    "optTrack": "需可追蹤（掛號／超商）",
+    "optRigid": "硬盒不可壓扁",
+    "optIsland": "寄往離島",
+    "heroKicker": "最省寄件推薦",
+    "heroEmptyTitle": "請輸入重量與尺寸",
+    "heroEmptyHint": "在上方輸入數字或點選常見物品，立即比對郵局與 7-11、全家、蝦皮店到店。",
+    "heroNoneTitle": "超過一般超商／郵局常規上限",
+    "heroNoneHint": "已超過 20 公斤或三邊和 150 公分，建議分箱寄送或改洽貨運宅配。",
+    "heroSummary": "尺寸 {dims} · 重量 {weight} · 三邊和 {sum} cm",
+    "heroSave": "比第二省「{next}」再省 NT$ {diff}",
+    "heroTie": "與「{next}」同為最低價",
+    "heroOnly": "目前唯一符合條件之常規方案",
+    "shareBtn": "複製方案摘要",
+    "shareNative": "分享結果",
+    "copiedToast": "已複製寄件比較摘要",
+    "resetToast": "已重設輸入值",
+    "undoBtn": "復原",
+    "eligibleHeading": "可用方案（由省到貴）",
+    "ineligibleHeading": "不適用方案（超重／超材原因）",
+    "noneEligible": "目前輸入條件沒有符合的常規寄件方案。",
+    "feeBreakdown": "運費 {ship} + 包材 {bag} 元",
+    "tagNoTrack": "無追蹤",
+    "tagTracked": "可追蹤",
+    "tagLetterOnly": "限信函／文件",
+    "tagBagExtra": "須現場購專用袋",
+    "tagSmallFace": "外包需 ≥ {w}×{h} cm 以貼寄件單",
+    "tagFragile": "軟質袋不建議寄易碎／3C",
+    "disclaimerTitle": "本機試算免責聲明",
+    "disclaimerBody": "僅供本機試算參考，非正式法律／稅務意見或門市最終計價承諾。費率與材積限制依據中華郵政國內資費表、7-ELEVEN 交貨便、全家店到店及蝦皮店到店 2025–2026 公開公告常數；實際收費與允收標準請以寄件當下門市量測與官方最新公告為準。",
+    "helpRegionNote": "適用地區：僅適用台灣（TW）國內寄件試算。介面支援繁體中文與英文；其餘瀏覽器語系自動安全回退為英文。",
+    "helpGuideTitle": "判斷邏輯與省錢提醒",
+    "helpGuideBody": "<strong>軟袋 vs. 硬盒</strong>：郵局便利包、全家 Fami小物袋、7-11 經濟交貨便為軟質包材。未勾選「硬盒不可壓扁」時會依可折疊厚度試算；勾選後改以硬盒包覆周長嚴格判定。<br><strong>賣場平台優惠</strong>：7-11 賣貨便（常態約 38 元）、全家好賣+（常態約 39 元）需先開立賣場下單且受當月活動影響，故主表以櫃檯一般寄件牌價為準。<br><strong>便利箱重複利用</strong>：中華郵政便利箱若箱體完整重複使用，交寄時可折抵 3～12 元郵資。",
+    "carrierPost": "郵局",
+    "carrierSeven": "7-11",
+    "carrierFami": "全家",
+    "carrierShopee": "蝦皮",
+    "svc_post-letter": "中華郵政 平信",
+    "svc_post-small-packet": "中華郵政 國內小包",
+    "svc_post-reg-letter": "中華郵政 掛號信",
+    "svc_post-bag-1": "郵局 1號便利包（橙）",
+    "svc_fami-mini": "全家 Fami小物袋",
+    "svc_shopee-std": "蝦皮店到店（標準配送）",
+    "svc_post-bag-2": "郵局 2號便利包（綠）",
+    "svc_post-reg-small-packet": "中華郵政 掛號小包",
+    "svc_seven-eco": "7-11 經濟交貨便",
+    "svc_seven-std": "7-11 一般交貨便",
+    "svc_fami-std": "全家 店到店",
+    "svc_post-bag-3": "郵局 3號便利包（藍）",
+    "svc_post-pouch-1": "郵局 一般便利袋（袋1）",
+    "svc_post-box-5": "郵局 小型便利箱（箱5）",
+    "svc_post-pouch-2": "郵局 寶貝便利袋（袋2 氣泡）",
+    "svc_post-box-1": "郵局 長型便利箱（箱1）",
+    "svc_post-box-2": "郵局 方型便利箱（箱2）",
+    "svc_post-box-4": "郵局 長柱型便利箱（箱4）",
+    "svc_post-parcel": "中華郵政 國內一般包裹",
+    "svc_post-box-3": "郵局 90cm 便利箱（箱3）",
+    "svc_seven-120": "7-11 120cm 交貨便（專用箱）",
+    "specPostLetter": "限重 20 kg（分級）· 三邊和 ≤ 90 cm、單邊 ≤ 60 cm",
+    "specPostSmallPacket": "限重 1 kg（每 100 g 12 元）· 三邊和 ≤ 90 cm、單邊 ≤ 60 cm",
+    "specPostRegLetter": "限重 20 kg（+20 元掛號）· 三邊和 ≤ 90 cm、單邊 ≤ 60 cm",
+    "specPostBag1": "限重 1 kg · 16 × 28 cm 軟質袋 · 本島離島均一價",
+    "specFamiMini": "限重 5 kg · 23 × 32 cm 專用破壞袋 · 限台灣本島門市",
+    "specShopeeStd": "限重 5 kg · 三邊和 ≤ 105 cm、單邊 ≤ 45 cm · 限本島門市",
+    "specPostBag2": "限重 1 kg · 23 × 32 cm 軟質袋 · 本島離島均一價",
+    "specPostRegSmallPacket": "限重 1 kg（每 100 g 12 元 + 20 元掛號）· 三邊和 ≤ 90 cm",
+    "specSevenEco": "限重 5 kg · 23 × 32 cm 專用袋 · 限台灣本島門市",
+    "specSevenStd": "限重 10 kg · 三邊和 ≤ 105 cm、單邊 ≤ 45 cm · 離島 100 元",
+    "specFamiStd": "限重 10 kg · 三邊和 ≤ 105 cm、單邊 ≤ 45 cm · 離島 100 元",
+    "specPostBag3": "限重 1 kg · 28 × 38 cm 軟質袋 · 本島離島均一價",
+    "specPostPouch1": "限重 20 kg · 31 × 23 × 3 cm · 本島離島均一價",
+    "specPostBox5": "限重 20 kg · 23 × 14 × 13 cm · 本島離島均一價",
+    "specPostPouch2": "限重 20 kg · 29.5 × 22 cm 氣泡袋 · 本島離島均一價",
+    "specPostBox1": "限重 20 kg · 31 × 22.8 × 10.3 cm · 本島離島均一價",
+    "specPostBox2": "限重 20 kg · 23 × 19 × 18 cm · 本島離島均一價",
+    "specPostBox4": "限重 20 kg · 62.5 × 10 × 10 cm · 本島離島均一價",
+    "specPostParcel": "限重 20 kg · 三邊和 ≤ 150 cm · 同縣市互寄再省 10 元",
+    "specPostBox3": "限重 20 kg · 39.5 × 27.5 × 23 cm · 本島離島均一價",
+    "specSeven120": "限重 10 kg · 45 × 40 × 35 cm 專用箱 · 限台灣本島門市",
+    "reasonTracking": "無追蹤查詢編號",
+    "reasonIsland": "限台灣本島門市寄取",
+    "reasonWeight": "超過限重 {limit}（目前 {actual}）",
+    "reasonSum": "三邊和 {actual} cm > 上限 {limit} cm",
+    "reasonSide": "最長邊 {actual} cm > 上限 {limit} cm",
+    "reasonPouch": "超過 {w}×{h} cm 袋裝包覆範圍",
+    "reasonBox": "無法裝入 {a}×{b}×{c} cm 箱內"
+  }
+};
+
+function matchLanguage(tag) {
+  if (!tag) return;
+  const [base, ...parts] = tag.toLowerCase().replaceAll('_', '-').split('-');
+  if (base === 'zh') {
+    if (parts.includes('hant') || parts.some(part => ['tw', 'hk', 'mo'].includes(part))) {
+      return 'zh-TW';
+    }
+    return 'en';
+  }
+  if (Object.hasOwn(messages, base)) return base;
+}
+
+function detectLanguage(preferences, language) {
+  const primary = preferences?.[0] || language;
+  return matchLanguage(primary) || 'en';
+}
+
+if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, detectLanguage };
+</script>
+<script>
+'use strict';
+
+// Taiwan Post & CVS shipping tariff baseline (2025-2026 public announcements).
+// All weights in grams (g), dimensions in centimeters (cm), prices in NTD.
+(function (root) {
+  const LETTER_TIERS = [
+    [20, 8],
+    [50, 16],
+    [100, 24],
+    [250, 40],
+    [500, 72],
+    [1000, 112],
+    [2000, 160]
+  ];
+
+  function calcLetterBasePrice(weightG) {
+    for (const [maxG, price] of LETTER_TIERS) {
+      if (weightG <= maxG) return price;
+    }
+    const extraKg = Math.ceil((weightG - 2000) / 1000);
+    return 160 + extraKg * 48;
+  }
+
+  function calcParcelPrice(weightG, isIsland) {
+    if (weightG <= 5000) return isIsland ? 100 : 80;
+    if (weightG <= 10000) return isIsland ? 125 : 100;
+    if (weightG <= 15000) return isIsland ? 150 : 120;
+    return isIsland ? 180 : 145;
+  }
+
+  const SERVICES = [
+    {
+      id: 'post-letter',
+      carrier: 'post',
+      tracked: false,
+      offshore: true,
+      maxWeightG: 20000,
+      maxSumCm: 90,
+      maxSideCm: 60,
+      minFaceCm: [14, 9],
+      letterOnly: true,
+      bagFee: 0,
+      priceFn: (w) => calcLetterBasePrice(w),
+      specKey: 'specPostLetter'
+    },
+    {
+      id: 'post-small-packet',
+      carrier: 'post',
+      tracked: false,
+      offshore: true,
+      maxWeightG: 1000,
+      maxSumCm: 90,
+      maxSideCm: 60,
+      minFaceCm: [14, 9],
+      bagFee: 0,
+      priceFn: (w) => Math.max(1, Math.ceil(w / 100)) * 12,
+      specKey: 'specPostSmallPacket'
+    },
+    {
+      id: 'post-reg-letter',
+      carrier: 'post',
+      tracked: true,
+      offshore: true,
+      maxWeightG: 20000,
+      maxSumCm: 90,
+      maxSideCm: 60,
+      minFaceCm: [14, 9],
+      letterOnly: true,
+      bagFee: 0,
+      priceFn: (w) => calcLetterBasePrice(w) + 20,
+      specKey: 'specPostRegLetter'
+    },
+    {
+      id: 'post-bag-1',
+      carrier: 'post',
+      tracked: true,
+      offshore: true,
+      maxWeightG: 1000,
+      pouchCm: [16, 28],
+      fragileWarning: true,
+      bagFee: 1,
+      priceFn: () => 37,
+      specKey: 'specPostBag1'
+    },
+    {
+      id: 'fami-mini',
+      carrier: 'fami',
+      tracked: true,
+      offshore: false,
+      maxWeightG: 5000,
+      pouchCm: [23, 32],
+      fragileWarning: true,
+      bagFee: 3,
+      priceFn: () => 42,
+      specKey: 'specFamiMini'
+    },
+    {
+      id: 'shopee-std',
+      carrier: 'shopee',
+      tracked: true,
+      offshore: false,
+      maxWeightG: 5000,
+      maxSumCm: 105,
+      maxSideCm: 45,
+      minFaceCm: [15, 10],
+      bagFee: 0,
+      priceFn: () => 45,
+      specKey: 'specShopeeStd'
+    },
+    {
+      id: 'post-bag-2',
+      carrier: 'post',
+      tracked: true,
+      offshore: true,
+      maxWeightG: 1000,
+      pouchCm: [23, 32],
+      fragileWarning: true,
+      bagFee: 2,
+      priceFn: () => 50,
+      specKey: 'specPostBag2'
+    },
+    {
+      id: 'post-reg-small-packet',
+      carrier: 'post',
+      tracked: true,
+      offshore: true,
+      maxWeightG: 1000,
+      maxSumCm: 90,
+      maxSideCm: 60,
+      minFaceCm: [14, 9],
+      bagFee: 0,
+      priceFn: (w) => Math.max(1, Math.ceil(w / 100)) * 12 + 20,
+      specKey: 'specPostRegSmallPacket'
+    },
+    {
+      id: 'seven-eco',
+      carrier: 'seven',
+      tracked: true,
+      offshore: false,
+      maxWeightG: 5000,
+      pouchCm: [23, 32],
+      fragileWarning: true,
+      bagFee: 3,
+      priceFn: () => 58,
+      specKey: 'specSevenEco'
+    },
+    {
+      id: 'seven-std',
+      carrier: 'seven',
+      tracked: true,
+      offshore: true,
+      maxWeightG: 10000,
+      maxSumCm: 105,
+      maxSideCm: 45,
+      minFaceCm: [15, 10],
+      bagFee: 0,
+      priceFn: (_, isIsland) => (isIsland ? 100 : 60),
+      specKey: 'specSevenStd'
+    },
+    {
+      id: 'fami-std',
+      carrier: 'fami',
+      tracked: true,
+      offshore: true,
+      maxWeightG: 10000,
+      maxSumCm: 105,
+      maxSideCm: 45,
+      minFaceCm: [15, 10],
+      bagFee: 0,
+      priceFn: (_, isIsland) => (isIsland ? 100 : 60),
+      specKey: 'specFamiStd'
+    },
+    {
+      id: 'post-bag-3',
+      carrier: 'post',
+      tracked: true,
+      offshore: true,
+      maxWeightG: 1000,
+      pouchCm: [28, 38],
+      fragileWarning: true,
+      bagFee: 2,
+      priceFn: () => 62,
+      specKey: 'specPostBag3'
+    },
+    {
+      id: 'post-pouch-1',
+      carrier: 'post',
+      tracked: true,
+      offshore: true,
+      maxWeightG: 20000,
+      boxCm: [31, 23, 3],
+      bagFee: 0,
+      priceFn: () => 65,
+      specKey: 'specPostPouch1'
+    },
+    {
+      id: 'post-box-5',
+      carrier: 'post',
+      tracked: true,
+      offshore: true,
+      maxWeightG: 20000,
+      boxCm: [23, 14, 13],
+      bagFee: 0,
+      priceFn: () => 65,
+      specKey: 'specPostBox5'
+    },
+    {
+      id: 'post-pouch-2',
+      carrier: 'post',
+      tracked: true,
+      offshore: true,
+      maxWeightG: 20000,
+      pouchCm: [22, 29.5],
+      bagFee: 0,
+      priceFn: () => 70,
+      specKey: 'specPostPouch2'
+    },
+    {
+      id: 'post-box-1',
+      carrier: 'post',
+      tracked: true,
+      offshore: true,
+      maxWeightG: 20000,
+      boxCm: [31, 22.8, 10.3],
+      bagFee: 0,
+      priceFn: () => 80,
+      specKey: 'specPostBox1'
+    },
+    {
+      id: 'post-box-2',
+      carrier: 'post',
+      tracked: true,
+      offshore: true,
+      maxWeightG: 20000,
+      boxCm: [23, 19, 18],
+      bagFee: 0,
+      priceFn: () => 80,
+      specKey: 'specPostBox2'
+    },
+    {
+      id: 'post-box-4',
+      carrier: 'post',
+      tracked: true,
+      offshore: true,
+      maxWeightG: 20000,
+      boxCm: [62.5, 10, 10],
+      bagFee: 0,
+      priceFn: () => 80,
+      specKey: 'specPostBox4'
+    },
+    {
+      id: 'post-parcel',
+      carrier: 'post',
+      tracked: true,
+      offshore: true,
+      maxWeightG: 20000,
+      maxSumCm: 150,
+      bagFee: 0,
+      priceFn: (w, isIsland) => calcParcelPrice(w, isIsland),
+      specKey: 'specPostParcel'
+    },
+    {
+      id: 'post-box-3',
+      carrier: 'post',
+      tracked: true,
+      offshore: true,
+      maxWeightG: 20000,
+      boxCm: [39.5, 27.5, 23],
+      bagFee: 0,
+      priceFn: () => 110,
+      specKey: 'specPostBox3'
+    },
+    {
+      id: 'seven-120',
+      carrier: 'seven',
+      tracked: true,
+      offshore: false,
+      maxWeightG: 10000,
+      boxCm: [45, 40, 35],
+      bagFee: 25,
+      priceFn: () => 150,
+      specKey: 'specSeven120'
+    }
+  ];
+
+  const PRESETS = {
+    letter: { weightG: 20, lengthCm: 22, widthCm: 11, heightCm: 0.5, rigid: false },
+    apparel: { weightG: 350, lengthCm: 25, widthCm: 20, heightCm: 4, rigid: false },
+    book: { weightG: 500, lengthCm: 21, widthCm: 15, heightCm: 2.5, rigid: true },
+    medium: { weightG: 1800, lengthCm: 30, widthCm: 22, heightCm: 15, rigid: true }
+  };
+
+  function fitsPouch(dimsDesc, pouchCm, rigid) {
+    const [d1, d2, d3] = dimsDesc;
+    const [pw, ph] = pouchCm;
+    const thickness = rigid ? d3 : d3 * 0.5;
+    return d2 + thickness <= pw + 1e-6 && d1 + thickness <= ph + 1e-6;
+  }
+
+  function fitsBox(dimsDesc, boxCm) {
+    const sortedBox = [...boxCm].sort((a, b) => b - a);
+    return dimsDesc[0] <= sortedBox[0] + 1e-6 &&
+      dimsDesc[1] <= sortedBox[1] + 1e-6 &&
+      dimsDesc[2] <= sortedBox[2] + 1e-6;
+  }
+
+  function evaluateShipping(input) {
+    const weightG = Number(input?.weightG);
+    const lengthCm = Number(input?.lengthCm);
+    const widthCm = Number(input?.widthCm);
+    const heightCm = Number(input?.heightCm);
+    const requireTracking = Boolean(input?.requireTracking);
+    const rigid = Boolean(input?.rigid);
+    const isIsland = Boolean(input?.isIsland);
+
+    if (![weightG, lengthCm, widthCm, heightCm].every((n) => Number.isFinite(n) && n > 0)) {
+      return { valid: false, eligible: [], ineligible: [], dimsDesc: [0, 0, 0], sumCm: 0 };
+    }
+
+    const dimsDesc = [lengthCm, widthCm, heightCm].sort((a, b) => b - a);
+    const sumCm = Math.round((dimsDesc[0] + dimsDesc[1] + dimsDesc[2]) * 10) / 10;
+
+    const eligible = [];
+    const ineligible = [];
+
+    for (const svc of SERVICES) {
+      const reasons = [];
+
+      if (requireTracking && !svc.tracked) {
+        reasons.push({ type: 'tracking' });
+      }
+      if (isIsland && !svc.offshore) {
+        reasons.push({ type: 'island' });
+      }
+      if (weightG > svc.maxWeightG) {
+        reasons.push({ type: 'weight', limitG: svc.maxWeightG, actualG: weightG });
+      }
+      if (svc.maxSumCm !== undefined && sumCm > svc.maxSumCm + 1e-6) {
+        reasons.push({ type: 'sum', limitCm: svc.maxSumCm, actualCm: sumCm });
+      }
+      if (svc.maxSideCm !== undefined && dimsDesc[0] > svc.maxSideCm + 1e-6) {
+        reasons.push({ type: 'side', limitCm: svc.maxSideCm, actualCm: dimsDesc[0] });
+      }
+      if (svc.pouchCm && !fitsPouch(dimsDesc, svc.pouchCm, rigid)) {
+        reasons.push({ type: 'pouch', pouchCm: svc.pouchCm });
+      }
+      if (svc.boxCm && !fitsBox(dimsDesc, svc.boxCm)) {
+        reasons.push({ type: 'box', boxCm: svc.boxCm });
+      }
+
+      const total = svc.priceFn(weightG, isIsland);
+      const smallFaceNote = Boolean(
+        svc.minFaceCm && (dimsDesc[0] < svc.minFaceCm[0] || dimsDesc[1] < svc.minFaceCm[1])
+      );
+
+      if (reasons.length === 0) {
+        eligible.push({
+          id: svc.id,
+          carrier: svc.carrier,
+          tracked: svc.tracked,
+          offshore: svc.offshore,
+          letterOnly: Boolean(svc.letterOnly),
+          fragileWarning: Boolean(svc.fragileWarning && rigid),
+          smallFaceNote,
+          minFaceCm: svc.minFaceCm || null,
+          bagFee: svc.bagFee,
+          shippingFee: total - svc.bagFee,
+          total,
+          specKey: svc.specKey
+        });
+      } else {
+        ineligible.push({
+          id: svc.id,
+          carrier: svc.carrier,
+          total,
+          reasons
+        });
+      }
+    }
+
+    eligible.sort((a, b) => {
+      if (a.total !== b.total) return a.total - b.total;
+      if (a.tracked !== b.tracked) return a.tracked ? -1 : 1;
+      return 0;
+    });
+
+    return {
+      valid: true,
+      eligible,
+      ineligible,
+      dimsDesc,
+      sumCm,
+      weightG,
+      requireTracking,
+      rigid,
+      isIsland
+    };
+  }
+
+  const api = { SERVICES, PRESETS, evaluateShipping, fitsPouch, fitsBox };
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+  else root.ShippingRates = api;
+})(typeof globalThis !== 'undefined' ? globalThis : this);
+</script>
+<script>
+'use strict';
+
+const el = (id) => document.getElementById(id);
+const langStorageKey = 'tw-post-calc.language';
+const stateStorageKey = 'tw-post-calc.state.v1';
+
+const language = el('language');
+const dialog = document.querySelector('dialog');
+const toast = el('toast');
+const toastText = el('toastText');
+const toastUndo = el('toastUndo');
+
+let toastTimer = 0;
+let undoSnapshot = null;
+
+function showToast(message, durationMs = 1800, undoState = null) {
+  if (!toast || !toastText) return;
+  clearTimeout(toastTimer);
+  undoSnapshot = undoState;
+  toastText.textContent = String(message ?? '');
+  if (toastUndo) toastUndo.hidden = !undoState;
+  if (typeof toast.showPopover === 'function') {
+    try { if (toast.matches(':popover-open')) toast.hidePopover(); } catch {}
+    try { toast.showPopover(); } catch {}
+  }
+  toast.classList.add('show');
+  toastTimer = setTimeout(() => {
+    toast.classList.remove('show');
+    undoSnapshot = null;
+    if (toastUndo) toastUndo.hidden = true;
+    if (typeof toast.hidePopover === 'function') {
+      try { if (toast.matches(':popover-open')) toast.hidePopover(); } catch {}
+    }
+  }, durationMs);
+}
+
+// Global error fallback so unexpected runtime faults never leave a dead blank screen.
+function showErrorFallback(err) {
+  const banner = el('errorBanner');
+  const text = el('errorText');
+  if (!banner || !text) return;
+  text.textContent = String(err?.message || err || 'Unexpected error');
+  banner.hidden = false;
+}
+window.addEventListener('error', (e) => showErrorFallback(e.error || e.message));
+window.addEventListener('unhandledrejection', (e) => showErrorFallback(e.reason));
+
+const DEFAULT_STATE = {
+  schemaVersion: 1,
+  preset: 'apparel',
+  unit: 'g',
+  weightVal: '350',
+  lengthCm: '25',
+  widthCm: '20',
+  heightCm: '4',
+  requireTracking: false,
+  rigid: false,
+  isIsland: false
+};
+
+let state = { ...DEFAULT_STATE };
+let choice = matchLanguage(new URLSearchParams(location.search).get('lang'));
+try { choice ||= matchLanguage(localStorage.getItem('archive:tw-post-calc:v001:' + langStorageKey)); } catch {}
+
+el('version').textContent = RELEASE + ' · Beta by TaiOne';
+
+language.add(new Option('', 'auto'));
+for (const [code, text] of Object.entries(messages)) {
+  language.add(new Option(text.name, code));
+}
+
+function currentLang() {
+  return choice || detectLanguage(navigator.languages, navigator.language);
+}
+
+function fmt(templateStr, vars) {
+  return String(templateStr || '').replace(/\{(\w+)\}/g, (_, k) => (vars[k] ?? ''));
+}
+
+function formatWeight(weightG) {
+  if (weightG >= 1000) {
+    const kg = Math.round((weightG / 1000) * 100) / 100;
+    return kg + ' kg';
+  }
+  return Math.round(weightG * 10) / 10 + ' g';
+}
+
+function parseHashState() {
+  const raw = location.hash.replace(/^#/, '');
+  if (!raw) return null;
+  const params = new URLSearchParams(raw);
+  if (!params.has('w') && !params.has('l')) return null;
+  const num = (k) => {
+    const v = params.get(k);
+    if (v === null || v === '') return '';
+    const n = Number(v);
+    return Number.isFinite(n) && n > 0 && n <= 50000 ? String(n) : '';
+  };
+  return {
+    schemaVersion: 1,
+    preset: '',
+    unit: params.get('u') === 'kg' ? 'kg' : 'g',
+    weightVal: num('w'),
+    lengthCm: num('l'),
+    widthCm: num('wi'),
+    heightCm: num('h'),
+    requireTracking: params.get('t') === '1',
+    rigid: params.get('r') === '1',
+    isIsland: params.get('i') === '1'
+  };
+}
+
+function loadInitialState() {
+  const fromHash = parseHashState();
+  if (fromHash) {
+    state = fromHash;
+    return;
+  }
+  try {
+    const raw = localStorage.getItem('archive:tw-post-calc:v001:' + stateStorageKey);
+    if (!raw) return;
+    const parsed = JSON.parse(raw);
+    if (parsed && typeof parsed === 'object' && parsed.schemaVersion === 1) {
+      state = {
+        schemaVersion: 1,
+        preset: typeof parsed.preset === 'string' ? parsed.preset : '',
+        unit: parsed.unit === 'kg' ? 'kg' : 'g',
+        weightVal: typeof parsed.weightVal === 'string' ? parsed.weightVal : DEFAULT_STATE.weightVal,
+        lengthCm: typeof parsed.lengthCm === 'string' ? parsed.lengthCm : DEFAULT_STATE.lengthCm,
+        widthCm: typeof parsed.widthCm === 'string' ? parsed.widthCm : DEFAULT_STATE.widthCm,
+        heightCm: typeof parsed.heightCm === 'string' ? parsed.heightCm : DEFAULT_STATE.heightCm,
+        requireTracking: Boolean(parsed.requireTracking),
+        rigid: Boolean(parsed.rigid),
+        isIsland: Boolean(parsed.isIsland)
+      };
+    }
+  } catch {
+    state = { ...DEFAULT_STATE };
+  }
+}
+
+function saveState() {
+  try {
+    localStorage.setItem('archive:tw-post-calc:v001:' + stateStorageKey, JSON.stringify(state));
+  } catch {}
+  if (location.protocol !== 'file:') {
+    const p = new URLSearchParams();
+    if (state.weightVal) p.set('w', state.weightVal);
+    p.set('u', state.unit);
+    if (state.lengthCm) p.set('l', state.lengthCm);
+    if (state.widthCm) p.set('wi', state.widthCm);
+    if (state.heightCm) p.set('h', state.heightCm);
+    if (state.requireTracking) p.set('t', '1');
+    if (state.rigid) p.set('r', '1');
+    if (state.isIsland) p.set('i', '1');
+    const nextHash = '#' + p.toString();
+    if (location.hash !== nextHash) {
+      try { history.replaceState(null, '', nextHash); } catch {}
+    }
+  }
+}
+
+function syncInputsFromState() {
+  el('weightInput').value = state.weightVal;
+  el('lengthInput').value = state.lengthCm;
+  el('widthInput').value = state.widthCm;
+  el('heightInput').value = state.heightCm;
+  el('unitToggle').textContent = state.unit;
+  el('optTrack').setAttribute('aria-pressed', String(state.requireTracking));
+  el('optRigid').setAttribute('aria-pressed', String(state.rigid));
+  el('optIsland').setAttribute('aria-pressed', String(state.isIsland));
+  for (const id of ['presetLetter', 'presetApparel', 'presetBook', 'presetMedium']) {
+    const btn = el(id);
+    if (btn) btn.setAttribute('aria-pressed', String(btn.dataset.preset === state.preset));
+  }
+}
+
+function carrierBadgeInfo(carrier, t) {
+  if (carrier === 'post') return { label: t.carrierPost, cls: 'carrier-post' };
+  if (carrier === 'seven') return { label: t.carrierSeven, cls: 'carrier-seven' };
+  if (carrier === 'fami') return { label: t.carrierFami, cls: 'carrier-fami' };
+  return { label: t.carrierShopee, cls: 'carrier-shopee' };
+}
+
+function formatReason(reason, t) {
+  if (reason.type === 'tracking') return t.reasonTracking;
+  if (reason.type === 'island') return t.reasonIsland;
+  if (reason.type === 'weight') {
+    return fmt(t.reasonWeight, { limit: formatWeight(reason.limitG), actual: formatWeight(reason.actualG) });
+  }
+  if (reason.type === 'sum') return fmt(t.reasonSum, { limit: reason.limitCm, actual: reason.actualCm });
+  if (reason.type === 'side') return fmt(t.reasonSide, { limit: reason.limitCm, actual: reason.actualCm });
+  if (reason.type === 'pouch') return fmt(t.reasonPouch, { w: reason.pouchCm[0], h: reason.pouchCm[1] });
+  if (reason.type === 'box') return fmt(t.reasonBox, { a: reason.boxCm[0], b: reason.boxCm[1], c: reason.boxCm[2] });
+  return '';
+}
+
+let lastEval = null;
+
+function render() {
+  const code = currentLang();
+  const t = messages[code] || messages.en;
+  const rawW = Number(state.weightVal);
+  const weightG = Number.isFinite(rawW) && rawW > 0 ? (state.unit === 'kg' ? rawW * 1000 : rawW) : 0;
+
+  const result = ShippingRates.evaluateShipping({
+    weightG,
+    lengthCm: Number(state.lengthCm),
+    widthCm: Number(state.widthCm),
+    heightCm: Number(state.heightCm),
+    requireTracking: state.requireTracking,
+    rigid: state.rigid,
+    isIsland: state.isIsland
+  });
+  lastEval = result;
+
+  const heroTitle = el('heroTitle');
+  const heroMeta = el('heroMeta');
+  const heroPrice = el('heroPrice');
+  const heroCompare = el('heroCompare');
+  const heroBadge = el('heroCarrierBadge');
+  const shareBtn = el('shareBtn');
+  const eligibleList = el('eligibleList');
+  const ineligibleList = el('ineligibleList');
+  const noneMsg = el('noneEligibleMsg');
+
+  eligibleList.replaceChildren();
+  ineligibleList.replaceChildren();
+
+  if (!result.valid) {
+    heroBadge.hidden = true;
+    heroTitle.textContent = t.heroEmptyTitle;
+    heroMeta.textContent = '';
+    heroPrice.textContent = '--';
+    heroCompare.textContent = t.heroEmptyHint;
+    shareBtn.disabled = true;
+    el('eligibleCount').textContent = '0';
+    el('ineligibleCount').textContent = '0';
+    noneMsg.hidden = true;
+    return;
+  }
+
+  const dimsText = result.dimsDesc.map((n) => Math.round(n * 10) / 10).join(' × ') + ' cm';
+  heroMeta.textContent = fmt(t.heroSummary, {
+    dims: dimsText,
+    weight: formatWeight(result.weightG),
+    sum: result.sumCm
+  });
+
+  if (result.eligible.length === 0) {
+    heroBadge.hidden = true;
+    heroTitle.textContent = t.heroNoneTitle;
+    heroPrice.textContent = '--';
+    heroCompare.textContent = t.heroNoneHint;
+    shareBtn.disabled = true;
+    noneMsg.hidden = false;
+  } else {
+    noneMsg.hidden = true;
+    shareBtn.disabled = false;
+    const best = result.eligible[0];
+    const badge = carrierBadgeInfo(best.carrier, t);
+    heroBadge.hidden = false;
+    heroBadge.textContent = badge.label;
+    heroBadge.className = 'carrier-badge ' + badge.cls;
+    heroTitle.textContent = t['svc_' + best.id];
+    heroPrice.textContent = 'NT$ ' + best.total;
+
+    if (result.eligible.length > 1) {
+      const next = result.eligible[1];
+      const diff = next.total - best.total;
+      const nextName = t['svc_' + next.id];
+      heroCompare.textContent = diff > 0
+        ? fmt(t.heroSave, { diff, next: nextName })
+        : fmt(t.heroTie, { next: nextName });
+    } else {
+      heroCompare.textContent = t.heroOnly;
+    }
+
+    result.eligible.forEach((opt, idx) => {
+      const li = document.createElement('li');
+      li.className = 'option-item' + (idx === 0 ? ' is-best' : '');
+
+      const mainCol = document.createElement('div');
+      mainCol.className = 'option-main';
+
+      const head = document.createElement('div');
+      head.className = 'option-head';
+      const b = carrierBadgeInfo(opt.carrier, t);
+      const badgeEl = document.createElement('span');
+      badgeEl.className = 'carrier-badge ' + b.cls;
+      badgeEl.textContent = b.label;
+      const nameEl = document.createElement('span');
+      nameEl.className = 'option-name';
+      nameEl.textContent = t['svc_' + opt.id];
+      head.append(badgeEl, nameEl);
+
+      const specEl = document.createElement('div');
+      specEl.className = 'option-spec';
+      specEl.textContent = t[opt.specKey] || '';
+
+      const tagsEl = document.createElement('div');
+      tagsEl.className = 'option-tags';
+      const trackTag = document.createElement('span');
+      trackTag.className = 'mini-tag' + (opt.tracked ? '' : ' warn');
+      trackTag.textContent = opt.tracked ? t.tagTracked : t.tagNoTrack;
+      tagsEl.append(trackTag);
+
+      if (opt.letterOnly) {
+        const lt = document.createElement('span');
+        lt.className = 'mini-tag';
+        lt.textContent = t.tagLetterOnly;
+        tagsEl.append(lt);
+      }
+      if (opt.bagFee > 0) {
+        const bt = document.createElement('span');
+        bt.className = 'mini-tag';
+        bt.textContent = t.tagBagExtra;
+        tagsEl.append(bt);
+      }
+      if (opt.fragileWarning) {
+        const ft = document.createElement('span');
+        ft.className = 'mini-tag warn';
+        ft.textContent = t.tagFragile;
+        tagsEl.append(ft);
+      }
+      if (opt.smallFaceNote && opt.minFaceCm) {
+        const st = document.createElement('span');
+        st.className = 'mini-tag warn';
+        st.textContent = fmt(t.tagSmallFace, { w: opt.minFaceCm[0], h: opt.minFaceCm[1] });
+        tagsEl.append(st);
+      }
+
+      mainCol.append(head, specEl, tagsEl);
+
+      const priceCol = document.createElement('div');
+      priceCol.className = 'option-price-col';
+      const priceEl = document.createElement('div');
+      priceEl.className = 'option-price';
+      priceEl.dir = 'ltr';
+      priceEl.textContent = 'NT$ ' + opt.total;
+      priceCol.append(priceEl);
+      if (opt.bagFee > 0) {
+        const sub = document.createElement('div');
+        sub.className = 'option-subprice';
+        sub.textContent = fmt(t.feeBreakdown, { ship: opt.shippingFee, bag: opt.bagFee });
+        priceCol.append(sub);
+      }
+
+      li.append(mainCol, priceCol);
+      eligibleList.append(li);
+    });
+  }
+
+  for (const opt of result.ineligible) {
+    const li = document.createElement('li');
+    li.className = 'option-item';
+    const mainCol = document.createElement('div');
+    mainCol.className = 'option-main';
+    const head = document.createElement('div');
+    head.className = 'option-head';
+    const b = carrierBadgeInfo(opt.carrier, t);
+    const badgeEl = document.createElement('span');
+    badgeEl.className = 'carrier-badge ' + b.cls;
+    badgeEl.textContent = b.label;
+    const nameEl = document.createElement('span');
+    nameEl.className = 'option-name';
+    nameEl.textContent = t['svc_' + opt.id];
+    head.append(badgeEl, nameEl);
+
+    const reasonEl = document.createElement('div');
+    reasonEl.className = 'option-spec';
+    reasonEl.textContent = opt.reasons.map((r) => formatReason(r, t)).join(' · ');
+    mainCol.append(head, reasonEl);
+
+    const priceCol = document.createElement('div');
+    priceCol.className = 'option-price-col';
+    const priceEl = document.createElement('div');
+    priceEl.className = 'option-subprice';
+    priceEl.dir = 'ltr';
+    priceEl.textContent = 'NT$ ' + opt.total;
+    priceCol.append(priceEl);
+
+    li.append(mainCol, priceCol);
+    ineligibleList.append(li);
+  }
+
+  el('eligibleCount').textContent = String(result.eligible.length);
+  el('ineligibleCount').textContent = String(result.ineligible.length);
+}
+
+function translate() {
+  const code = currentLang();
+  const t = messages[code] || messages.en;
+  document.documentElement.lang = code;
+  document.documentElement.dir = 'ltr';
+  document.title = t.appTitle;
+  language.options[0].textContent = t.auto;
+  language.value = choice || 'auto';
+  for (const id of ['language', 'help', 'close']) el(id).setAttribute('aria-label', t[id]);
+  for (const node of document.querySelectorAll('[data-text]')) {
+    const val = t[node.dataset.text];
+    if (val !== undefined) node.textContent = val;
+  }
+  const guideBody = el('helpGuideBody');
+  if (guideBody) {
+    guideBody.replaceChildren();
+    const parts = String(t.helpGuideBody || '').split('<br>');
+    parts.forEach((line, idx) => {
+      if (idx > 0) guideBody.append(document.createElement('br'));
+      const m = /^<strong>([^<]+)<\/strong>(.*)$/.exec(line);
+      if (m) {
+        const strong = document.createElement('strong');
+        strong.textContent = m[1];
+        guideBody.append(strong, document.createTextNode(m[2]));
+      } else {
+        guideBody.append(document.createTextNode(line));
+      }
+    });
+  }
+  const fb = el('feedback');
+  if (fb) {
+    const ver = typeof RELEASE === 'string' ? RELEASE : '';
+    const params = new URLSearchParams({ app: 'tw-post-calc', v: ver, lang: code });
+    fb.setAttribute('href', 'https://peterkuo.github.io/webApps/feedback/?' + params.toString());
+  }
+  render();
+}
+
+language.onchange = () => {
+  choice = matchLanguage(language.value);
+  try {
+    if (choice) localStorage.setItem('archive:tw-post-calc:v001:' + langStorageKey, choice);
+    else localStorage.removeItem('archive:tw-post-calc:v001:' + langStorageKey);
+  } catch {}
+  if (location.protocol !== 'file:') {
+    const url = new URL(location.href);
+    url.searchParams.delete('lang');
+    history.replaceState(null, '', url);
+  }
+  translate();
+};
+
+window.addEventListener('languagechange', () => {
+  if (!choice) translate();
+});
+
+el('help').onclick = () => dialog.showModal();
+document.addEventListener('keydown', (e) => {
+  if (e.key === '?' && !e.ctrlKey && !e.metaKey && !e.altKey &&
+      !['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName)) {
+    e.preventDefault();
+    if (!dialog.open) dialog.showModal();
+  }
+});
+
+// Input & preset wiring
+for (const id of ['presetLetter', 'presetApparel', 'presetBook', 'presetMedium']) {
+  el(id).onclick = () => {
+    const key = el(id).dataset.preset;
+    const p = ShippingRates.PRESETS[key];
+    if (!p) return;
+    state.preset = key;
+    state.unit = 'g';
+    state.weightVal = String(p.weightG);
+    state.lengthCm = String(p.lengthCm);
+    state.widthCm = String(p.widthCm);
+    state.heightCm = String(p.heightCm);
+    state.rigid = p.rigid;
+    syncInputsFromState();
+    saveState();
+    render();
+  };
+}
+
+function bindNumberInput(id, field) {
+  el(id).addEventListener('input', () => {
+    state.preset = '';
+    state[field] = el(id).value;
+    syncInputsFromState();
+    saveState();
+    render();
+  });
+}
+bindNumberInput('weightInput', 'weightVal');
+bindNumberInput('lengthInput', 'lengthCm');
+bindNumberInput('widthInput', 'widthCm');
+bindNumberInput('heightInput', 'heightCm');
+
+el('unitToggle').onclick = () => {
+  const num = Number(state.weightVal);
+  if (state.unit === 'g') {
+    state.unit = 'kg';
+    if (Number.isFinite(num) && num > 0) {
+      state.weightVal = String(Math.round((num / 1000) * 1000) / 1000);
+    }
+  } else {
+    state.unit = 'g';
+    if (Number.isFinite(num) && num > 0) {
+      state.weightVal = String(Math.round(num * 1000 * 10) / 10);
+    }
+  }
+  syncInputsFromState();
+  saveState();
+  render();
+};
+
+function bindToggle(id, field) {
+  el(id).onclick = () => {
+    state[field] = !state[field];
+    syncInputsFromState();
+    saveState();
+    render();
+  };
+}
+bindToggle('optTrack', 'requireTracking');
+bindToggle('optRigid', 'rigid');
+bindToggle('optIsland', 'isIsland');
+
+el('resetBtn').onclick = () => {
+  const prev = { ...state };
+  state = {
+    schemaVersion: 1,
+    preset: '',
+    unit: 'g',
+    weightVal: '',
+    lengthCm: '',
+    widthCm: '',
+    heightCm: '',
+    requireTracking: false,
+    rigid: false,
+    isIsland: false
+  };
+  syncInputsFromState();
+  saveState();
+  render();
+  const t = messages[currentLang()] || messages.en;
+  showToast(t.resetToast, 4000, prev);
+};
+
+if (toastUndo) {
+  toastUndo.onclick = () => {
+    if (!undoSnapshot) return;
+    state = { ...undoSnapshot };
+    undoSnapshot = null;
+    syncInputsFromState();
+    saveState();
+    render();
+    toast.classList.remove('show');
+    if (typeof toast.hidePopover === 'function') {
+      try { if (toast.matches(':popover-open')) toast.hidePopover(); } catch {}
+    }
+  };
+}
+
+el('errorRecover').onclick = () => {
+  try { localStorage.removeItem('archive:tw-post-calc:v001:' + stateStorageKey); } catch {}
+  state = { ...DEFAULT_STATE };
+  syncInputsFromState();
+  el('errorBanner').hidden = true;
+  render();
+};
+
+el('shareBtn').onclick = async () => {
+  if (!lastEval || !lastEval.valid || lastEval.eligible.length === 0) return;
+  const code = currentLang();
+  const t = messages[code] || messages.en;
+  const best = lastEval.eligible[0];
+  const dimsText = lastEval.dimsDesc.map((n) => Math.round(n * 10) / 10).join('×') + 'cm';
+  const lines = [
+    `${t.appTitle} (${t.regionBadge})`,
+    `${dimsText} · ${formatWeight(lastEval.weightG)}`,
+    `${t.heroKicker}: ${t['svc_' + best.id]} — NT$ ${best.total}`
+  ];
+  if (lastEval.eligible.length > 1) {
+    const next = lastEval.eligible[1];
+    lines.push(`#2: ${t['svc_' + next.id]} — NT$ ${next.total}`);
+  }
+  if (location.protocol !== 'file:') lines.push(location.href);
+  const summaryText = lines.join('\n');
+
+  if (typeof navigator.share === 'function' && matchMedia('(pointer: coarse)').matches) {
+    try {
+      await navigator.share({ title: t.appTitle, text: summaryText });
+      return;
+    } catch { /* Fall back to clipboard on cancel or desktop rejection */ }
+  }
+  if (navigator.clipboard?.writeText) {
+    try {
+      await navigator.clipboard.writeText(summaryText);
+      showToast(t.copiedToast);
+      return;
+    } catch {}
+  }
+  showToast(summaryText, 3000);
+};
+
+loadInitialState();
+syncInputsFromState();
+translate();
+</script>
+<script>
+(function enableDownload() {
+  if (!/^https?:$/.test(location.protocol)) return;
+  const link = document.createElement('a');
+  link.href = location.pathname;
+  link.download = 'tw-post-calc-' + RELEASE + '.html';
+  link.dataset.text = 'download';
+  link.textContent = messages[document.documentElement.lang].download;
+  document.querySelector('dialog footer')?.prepend(link);
+  document.addEventListener('keydown',event=>{
+    if (event.defaultPrevented || !event.cancelable || event.altKey || event.shiftKey ||
+        event.ctrlKey===event.metaKey || event.key.toLowerCase()!=='s') return;
+    event.preventDefault();
+    if (!event.repeat) link.click();
+  });
+})();
+</script>
+</body>
+</html>
