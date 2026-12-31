@@ -129,7 +129,8 @@ const messages = {
     "reasonSum": "L+W+H {actual} cm > {limit} cm",
     "reasonSide": "Longest side {actual} cm > {limit} cm",
     "reasonPouch": "Exceeds {w}×{h} cm pouch fit",
-    "reasonBox": "Exceeds {a}×{b}×{c} cm box"
+    "reasonBox": "Exceeds {a}×{b}×{c} cm box",
+    "shareApp": "Share this app"
   },
   "zh-TW": {
     "name": "繁體中文",
@@ -259,7 +260,8 @@ const messages = {
     "reasonSum": "三邊和 {actual} cm > 上限 {limit} cm",
     "reasonSide": "最長邊 {actual} cm > 上限 {limit} cm",
     "reasonPouch": "超過 {w}×{h} cm 袋裝包覆範圍",
-    "reasonBox": "無法裝入 {a}×{b}×{c} cm 箱內"
+    "reasonBox": "無法裝入 {a}×{b}×{c} cm 箱內",
+    "shareApp": "分享這個 App"
   }
 };
 
